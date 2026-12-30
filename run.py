@@ -11,5 +11,10 @@ if __name__ == "__main__":
         question = input("You: ")
         if question.lower() == "quit":
             break
+        if question.lower() == "new":
+            chat.clear()  # clear the memory
+            save_chat([], CHAT_FILE)  # clear the file
+            print("Started a new conversation.")
+            continue  # go to the next question
         print("Agent:", run_agent(question, chat))
         save_chat(chat, CHAT_FILE)

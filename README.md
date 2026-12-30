@@ -38,7 +38,7 @@ You need Python 3.10 or later and an [Anthropic API key](https://platform.claude
 python run.py
 ```
 
-Ask questions at the `You:` prompt, and type `quit` to exit. The agent remembers earlier messages until you quit, so follow-up questions work.
+Ask questions at the `You:` prompt. Type `new` to start a fresh conversation, or `quit` to exit. The conversation is saved in `chat_history.json`, so the agent still remembers it the next time you run it.
 
 Some things to try:
 
@@ -79,7 +79,7 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 python -m pytest
 ```
 
-The tests cover the tools and the agent loop. They use a fake model, so they're free to run.
+The tests cover the tools, the agent loop and the saved history. They use a fake model, so they're free to run.
 
 ## Project structure
 
@@ -88,6 +88,7 @@ The tests cover the tools and the agent loop. They use a fake model, so they're 
 | `run.py` | Command-line chat loop |
 | `src/agent.py` | System prompt, tool definitions and the agent loop |
 | `src/tools.py` | Loads the claims, tool functions and `run_tool` |
+| `src/history.py` | Saves and loads the conversation |
 | `config.py` | Loads settings from `.env` |
 | `src/claims.csv` | Sample claims data |
 | `test_cases/` | Tests for the tools and the agent loop |
@@ -112,6 +113,7 @@ Agent: The total for the two open claims is AUD 19,200...
 
 ## What I would improve next
 
-The conversation is kept only while the program is running, so it is lost when
-the user types `quit`. I would save it to a file or database, so a user can
-come back later and continue where they left off.
+The whole conversation is sent to the model with every question, so long chats
+become slower and cost more. I would send only the most recent part of the
+conversation, and add a short summary of the older part so that nothing
+important is lost.
