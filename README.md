@@ -94,7 +94,7 @@ The tests cover the tools and the agent loop. They use a fake model, so they're 
 
 ## Adding a tool
 
-1. Write the function in `tools.py` and add it to the `TOOLS` dictionary.
+1. Write the function in `src/tools.py` and add it to the `TOOLS` dictionary.
 2. Add a definition with the same name to the `tools` list in `src/agent.py`. Its `input_schema` properties must match the function's parameter names.
 
 To use real claims, replace the `CLAIM_DETAILS` lookups in `src/tools.py` with calls to your own database or API.
