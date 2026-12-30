@@ -6,12 +6,15 @@ def load_claims(path):
     with open(path, newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
         for row in reader:
-            claim_id = row["claim_id"]
-            claims[claim_id] = {
-                "type": row["type"],
-                "amount": int(row["amount"]),
-                "status": row["status"],
-            }
+            try:
+                claim_id = row["claim_id"]
+                claims[claim_id] = {
+                    "type": row["type"],
+                    "amount": int(row["amount"]),
+                    "status": row["status"],
+                }
+            except ValueError as e:
+                print(f"Skipped bad row {row}: {e}")
     return claims
 
 

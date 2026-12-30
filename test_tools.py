@@ -1,4 +1,5 @@
-from tools import claims_by_status, claim_details, run_tool, claim_status
+from tools import claims_by_status, claim_details, run_tool, claim_status, load_claims
+
 
 import pytest
 
@@ -12,6 +13,21 @@ SAMPLE_CLAIMS = {
 @pytest.fixture(autouse=True)
 def use_sample_claims(monkeypatch):
     monkeypatch.setattr("tools.CLAIM_DETAILS", SAMPLE_CLAIMS)
+
+
+def test_load_claims_skips_bad_rows(tmp_path):
+    csv_file = tmp_path / "claims.csv"
+    csv_file.write_text(
+        "claim_id,type,amount,status\n"
+        "C1,motor,100,open\n"
+        "C2,home,abc,open\n"
+        "C3,motor,300,closed\n",
+        encoding="utf-8",
+    )
+
+    claims = load_claims(csv_file)
+
+    assert list(claims) == ["C1", "C3"]
 
 
 def test_open_claims():
