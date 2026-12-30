@@ -54,6 +54,14 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 2. `run_agent` sends the conversation and the tool definitions to Claude.
 3. If Claude asks for a tool, the app runs it and sends back the result. This repeats until Claude answers, up to 5 steps per question.
 
+## Tests
+
+```
+python -m pytest
+```
+
+The tests cover the tool functions. They don't call the API, so they're free to run.
+
 ### Tools
 
 | Tool | Input | Returns |
@@ -79,6 +87,7 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 | `tools.py` | Sample claims, tool functions and `run_tool` |
 | `config.py` | Loads settings from `.env` |
 | `requirements.txt` | Python dependencies |
+| `test_tools.py` | Tests for the tools |
 
 ## Adding a tool
 
@@ -87,11 +96,18 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 
 To use real claims, replace the `CLAIM_DETAILS` lookups in `tools.py` with calls to your own database or API.
 
+## Example
 
-Example:
+```
 You: What is their total amount?
 Agent: I'm not sure which claims you mean...
 You: Which claims are open?
 Agent: There are two open claims: C101 (motor, AUD 4,200) and C102 (home, AUD 15,000)...
 You: What is their total amount?
 Agent: The total for the two open claims is AUD 19,200...
+```
+
+## What I would improve next
+
+The claims are currently written inside `tools.py`. I would load them from a
+CSV file or a database, so the data can change without editing the code.
