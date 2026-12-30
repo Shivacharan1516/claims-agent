@@ -78,3 +78,15 @@ def test_unknown_tool_returns_message():
 def test_claim_status_unknown_id():
     # Test the claim_status tool with an unknown claim ID
     assert "not found" in claim_status("C999")
+
+
+def test_total_amount():
+    assert run_tool("total_amount", {"ids": ["C101", "C102"]}) == 19200
+
+
+def test_total_amount_accepts_lowercase_id():
+    assert run_tool("total_amount", {"ids": ["c101", "c102"]}) == 19200
+
+
+def test_total_amount_ignores_unknown_id():
+    assert run_tool("total_amount", {"ids": ["C101", "C999"]}) == 4200

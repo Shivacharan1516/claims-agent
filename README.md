@@ -69,6 +69,7 @@ The tests cover the tool functions. They don't call the API, so they're free to 
 | `claims_by_status` | `status`: `open` or `closed` | IDs of the matching claims |
 | `claim_status` | `claim_id`, e.g. `C101` | The claim's status |
 | `claim_details` | `claim_id`, e.g. `C101` | The claim's type, amount (AUD) and status |
+| `total_amount` | `ids`, e.g. `["C101", "C102"]` | Total amount (AUD) of those claims |
 
 ### Sample data
 

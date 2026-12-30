@@ -49,6 +49,21 @@ tools = [
             "required": ["claim_id"],
         },
     },
+    {
+        "name": "total_amount",
+        "description": "Calculate the total amount in Australian dollars (AUD) for a list of claim IDs.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "ids": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Claim IDs, e.g. ['C101', 'C102']",
+                }
+            },
+            "required": ["ids"],
+        },
+    },
 ]
 
 
@@ -75,6 +90,7 @@ def run_agent(question, messages, max_steps=5):
         results = []
         for block in response.content:
             if block.type == "tool_use":
+                # print("Tool:", block.name, block.input)
                 result = run_tool(block.name, block.input)
                 results.append(
                     {

@@ -67,10 +67,24 @@ def claims_by_status(status: str) -> list[str]:
     return matching_claims
 
 
+def total_amount(ids: list[str]) -> int:
+    """
+    Calculate the total amount for a list of claim IDs.
+
+    Args:
+        ids (list[str]): A list of claim IDs."""
+    return sum(
+        CLAIM_DETAILS[claim_id.upper()]["amount"]
+        for claim_id in ids
+        if claim_id.upper() in CLAIM_DETAILS
+    )
+
+
 TOOLS = {
     "claims_by_status": claims_by_status,
     "claim_status": claim_status,
     "claim_details": claim_details,
+    "total_amount": total_amount,
 }
 
 
