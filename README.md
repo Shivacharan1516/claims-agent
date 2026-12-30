@@ -54,13 +54,7 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 2. `run_agent` sends the conversation and the tool definitions to Claude.
 3. If Claude asks for a tool, the app runs it and sends back the result. This repeats until Claude answers, up to 5 steps per question.
 
-## Tests
 
-```
-python -m pytest
-```
-
-The tests cover the tool functions. They don't call the API, so they're free to run.
 
 ### Tools
 
@@ -79,14 +73,22 @@ The tests cover the tool functions. They don't call the API, so they're free to 
 | C102 | home | 15,000 | open |
 | C103 | motor | 900 | closed |
 
+## Tests
+
+```
+python -m pytest
+```
+
+The tests cover the tools and the agent loop. They use a fake model, so they're free to run.
+
 ## Project structure
 
 | File | Purpose |
 | --- | --- |
-| `src/run.py` | Command-line chat loop |
+| `run.py` | Command-line chat loop |
 | `src/agent.py` | System prompt, tool definitions and the agent loop |
 | `src/tools.py` | Loads the claims, tool functions and `run_tool` |
-| `src/config.py` | Loads settings from `.env` |
+| `config.py` | Loads settings from `.env` |
 | `src/claims.csv` | Sample claims data |
 | `test_cases/` | Tests for the tools and the agent loop |
 
