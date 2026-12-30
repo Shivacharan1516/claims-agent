@@ -21,15 +21,10 @@ def load_claims(path):
     return claims
 
 
-import csv
-from pathlib import Path
-
-...
-
 CLAIM_DETAILS = load_claims(Path(__file__).parent / "claims.csv")
 
 
-def claim_details(claim_id: str) -> str:
+def claim_details(claim_id: str) -> dict | str:
     """
     Retrieve claim details for a given claim ID.
 
@@ -100,7 +95,7 @@ def run_tool(name, args):
 
     Args:
         name (str): The name of the tool to run.
-        args (list): A list of arguments to pass to the tool.
+        args (dict): A dictionary of arguments to pass to the tool.
 
     Returns:
         The result of the tool execution or an error message if the tool is not found.

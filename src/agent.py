@@ -90,7 +90,6 @@ def run_agent(question, messages, max_steps=5):
         results = []
         for block in response.content:
             if block.type == "tool_use":
-                # print("Tool:", block.name, block.input)
                 result = run_tool(block.name, block.input)
                 results.append(
                     {

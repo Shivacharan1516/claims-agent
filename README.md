@@ -6,7 +6,7 @@ The claims are sample data loaded from `claims.csv`, so no database is needed.
 
 ## Setup
 
-You need Python 3.9 or later and an [Anthropic API key](https://platform.claude.com/).
+You need Python 3.10 or later and an [Anthropic API key](https://platform.claude.com/).
 
 1. Create and activate a virtual environment:
 
@@ -95,9 +95,9 @@ The tests cover the tools and the agent loop. They use a fake model, so they're 
 ## Adding a tool
 
 1. Write the function in `tools.py` and add it to the `TOOLS` dictionary.
-2. Add a definition with the same name to the `tools` list in `agent.py`. Its `input_schema` properties must match the function's parameter names.
+2. Add a definition with the same name to the `tools` list in `src/agent.py`. Its `input_schema` properties must match the function's parameter names.
 
-To use real claims, replace the `CLAIM_DETAILS` lookups in `tools.py` with calls to your own database or API.
+To use real claims, replace the `CLAIM_DETAILS` lookups in `src/tools.py` with calls to your own database or API.
 
 ## Example
 
