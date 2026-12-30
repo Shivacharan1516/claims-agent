@@ -1,5 +1,18 @@
 from tools import claims_by_status, claim_details, run_tool, claim_status
 
+import pytest
+
+SAMPLE_CLAIMS = {
+    "C101": {"type": "motor", "amount": 4200, "status": "open"},
+    "C102": {"type": "home", "amount": 15000, "status": "open"},
+    "C103": {"type": "motor", "amount": 900, "status": "closed"},
+}
+
+
+@pytest.fixture(autouse=True)
+def use_sample_claims(monkeypatch):
+    monkeypatch.setattr("tools.CLAIM_DETAILS", SAMPLE_CLAIMS)
+
 
 def test_open_claims():
     # Test the claims_by_status tool with "open" status

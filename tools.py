@@ -1,8 +1,21 @@
-CLAIM_DETAILS = {
-    "C101": {"type": "motor", "amount": 4200, "status": "open"},
-    "C102": {"type": "home", "amount": 15000, "status": "open"},
-    "C103": {"type": "motor", "amount": 900, "status": "closed"},
-}
+import csv
+
+
+def load_claims(path):
+    claims = {}
+    with open(path, newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            claim_id = row["claim_id"]
+            claims[claim_id] = {
+                "type": row["type"],
+                "amount": int(row["amount"]),
+                "status": row["status"],
+            }
+    return claims
+
+
+CLAIM_DETAILS = load_claims("claims.csv")
 
 
 def claim_details(claim_id: str) -> str:

@@ -1,0 +1,6 @@
+claim_id,type,amount,status
+C101,motor,4200,open
+C102,home,15000,open
+C103,motor,900,closed
+C104,home,7500,open
+C105,motor,2500,closed

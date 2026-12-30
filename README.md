@@ -2,7 +2,7 @@
 
 A small command-line assistant that answers questions about insurance claims. It uses the [Anthropic Python SDK](https://github.com/anthropics/anthropic-sdk-python) and Claude's tool use: Claude decides which lookup to run, the app runs it, and Claude answers from the result.
 
-The claims are sample data held in memory, so no database is needed.
+The claims are sample data loaded from `claims.csv`, so no database is needed.
 
 ## Setup
 
@@ -88,6 +88,7 @@ The tests cover the tool functions. They don't call the API, so they're free to 
 | `config.py` | Loads settings from `.env` |
 | `requirements.txt` | Python dependencies |
 | `test_tools.py` | Tests for the tools |
+| `claims.csv` | Sample claims data |
 
 ## Adding a tool
 
@@ -109,5 +110,6 @@ Agent: The total for the two open claims is AUD 19,200...
 
 ## What I would improve next
 
-The claims are currently written inside `tools.py`. I would load them from a
-CSV file or a database, so the data can change without editing the code.
+The conversation is kept only while the program is running, so it is lost when
+the user types `quit`. I would save it to a file or database, so a user can
+come back later and continue where they left off.
