@@ -30,6 +30,26 @@ def test_load_claims_skips_bad_rows(tmp_path):
     assert list(claims) == ["C1", "C3"]
 
 
+def test_load_claims_keeps_first_duplicate(tmp_path):
+    csv_file = tmp_path / "claims.csv"
+    csv_file.write_text(
+        "claim_id,type,amount,status\n" "C1,motor,100,open\n" "C1,motor,200,open\n",
+        encoding="utf-8",
+    )
+    claims = load_claims(csv_file)
+    assert claims["C1"]["amount"] == 100  # The first occurrence is kept
+
+
+def test_load_claims_uses_good_row_after_bad_duplicate(tmp_path):
+    csv_file = tmp_path / "claims.csv"
+    csv_file.write_text(
+        "claim_id,type,amount,status\n" "C1,motor,abc,open\n" "C1,motor,200,open\n",
+        encoding="utf-8",
+    )
+    claims = load_claims(csv_file)
+    assert claims["C1"]["amount"] == 200
+
+
 def test_open_claims():
     # Test the claims_by_status tool with "open" status
     assert claims_by_status("open") == ["C101", "C102"]

@@ -4,10 +4,12 @@ import csv
 def load_claims(path):
     claims = {}
     with open(path, newline="", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-        for row in reader:
+        for row in csv.DictReader(file):
+            claim_id = row["claim_id"]
+            if claim_id in claims:
+                print(f"Duplicate claim ID found: {claim_id}. Skipping this row.")
+                continue
             try:
-                claim_id = row["claim_id"]
                 claims[claim_id] = {
                     "type": row["type"],
                     "amount": int(row["amount"]),
