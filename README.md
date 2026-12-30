@@ -1,0 +1,97 @@
+# Claims Agent
+
+A small command-line assistant that answers questions about insurance claims. It uses the [Anthropic Python SDK](https://github.com/anthropics/anthropic-sdk-python) and Claude's tool use: Claude decides which lookup to run, the app runs it, and Claude answers from the result.
+
+The claims are sample data held in memory, so no database is needed.
+
+## Setup
+
+You need Python 3.9 or later and an [Anthropic API key](https://platform.claude.com/).
+
+1. Create and activate a virtual environment:
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+
+   On macOS or Linux, activate it with `source .venv/bin/activate`.
+
+2. Install the dependencies:
+
+   ```
+   pip install -r requirements.txt
+   ```
+
+3. Create a `.env` file in the project root:
+
+   ```
+   ANTHROPIC_API_KEY=your-api-key
+   MODEL=claude-haiku-5-5
+   ```
+
+   `MODEL` is optional and defaults to `claude-haiku-5-5`. `.env` is ignored by Git; keep your key out of source control.
+
+## Usage
+
+```
+python run.py
+```
+
+Ask questions at the `You:` prompt, and type `quit` to exit. The agent remembers earlier messages until you quit, so follow-up questions work.
+
+Some things to try:
+
+- `Which claims are open?`
+- `What's the status of C103?`
+- `Give me the details of C101`, then `Is it still open?`
+
+The agent only discusses insurance claims, and is instructed to keep answers to five sentences or fewer.
+
+## How it works
+
+1. `run.py` reads your question and passes it to `run_agent` with the conversation so far.
+2. `run_agent` sends the conversation and the tool definitions to Claude.
+3. If Claude asks for a tool, the app runs it and sends back the result. This repeats until Claude answers, up to 5 steps per question.
+
+### Tools
+
+| Tool | Input | Returns |
+| --- | --- | --- |
+| `claims_by_status` | `status`: `open` or `closed` | IDs of the matching claims |
+| `claim_status` | `claim_id`, e.g. `C101` | The claim's status |
+| `claim_details` | `claim_id`, e.g. `C101` | The claim's type, amount (AUD) and status |
+
+### Sample data
+
+| ID | Type | Amount (AUD) | Status |
+| --- | --- | --- | --- |
+| C101 | motor | 4,200 | open |
+| C102 | home | 15,000 | open |
+| C103 | motor | 900 | closed |
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `run.py` | Command-line chat loop |
+| `agent.py` | System prompt, tool definitions and the agent loop |
+| `tools.py` | Sample claims, tool functions and `run_tool` |
+| `config.py` | Loads settings from `.env` |
+| `requirements.txt` | Python dependencies |
+
+## Adding a tool
+
+1. Write the function in `tools.py` and add it to the `TOOLS` dictionary.
+2. Add a definition with the same name to the `tools` list in `agent.py`. Its `input_schema` properties must match the function's parameter names.
+
+To use real claims, replace the `CLAIM_DETAILS` lookups in `tools.py` with calls to your own database or API.
+
+
+Example:
+You: What is their total amount?
+Agent: I'm not sure which claims you mean...
+You: Which claims are open?
+Agent: There are two open claims: C101 (motor, AUD 4,200) and C102 (home, AUD 15,000)...
+You: What is their total amount?
+Agent: The total for the two open claims is AUD 19,200...
