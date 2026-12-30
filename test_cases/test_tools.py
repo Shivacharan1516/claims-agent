@@ -1,4 +1,10 @@
-from tools import claims_by_status, claim_details, run_tool, claim_status, load_claims
+from src.tools import (
+    claims_by_status,
+    claim_details,
+    run_tool,
+    claim_status,
+    load_claims,
+)
 
 
 import pytest
@@ -12,7 +18,7 @@ SAMPLE_CLAIMS = {
 
 @pytest.fixture(autouse=True)
 def use_sample_claims(monkeypatch):
-    monkeypatch.setattr("tools.CLAIM_DETAILS", SAMPLE_CLAIMS)
+    monkeypatch.setattr("src.tools.CLAIM_DETAILS", SAMPLE_CLAIMS)
 
 
 def test_load_claims_skips_bad_rows(tmp_path):

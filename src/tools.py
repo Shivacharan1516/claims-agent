@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 
 def load_claims(path):
@@ -20,7 +21,12 @@ def load_claims(path):
     return claims
 
 
-CLAIM_DETAILS = load_claims("claims.csv")
+import csv
+from pathlib import Path
+
+...
+
+CLAIM_DETAILS = load_claims(Path(__file__).parent / "claims.csv")
 
 
 def claim_details(claim_id: str) -> str:

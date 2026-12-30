@@ -1,0 +1,46 @@
+from types import SimpleNamespace
+from src.agent import run_agent
+
+
+def tool_reply(name, args):
+    block = SimpleNamespace(type="tool_use", id="t1", name=name, input=args)
+    return SimpleNamespace(stop_reason="tool_use", content=[block])
+
+
+def text_reply(text):
+    block = SimpleNamespace(type="text", text=text)
+    return SimpleNamespace(stop_reason="end_turn", content=[block])
+
+
+def fake_client(replies):
+    def create(**kwargs):
+        return replies.pop(0)
+
+    return SimpleNamespace(messages=SimpleNamespace(create=create))
+
+
+def test_agent_runs_tool_then_answers(monkeypatch):
+    replies = [
+        tool_reply("claim_status", {"claim_id": "C103"}),
+        text_reply("C103 is closed."),
+    ]
+    monkeypatch.setattr("src.agent.client", fake_client(replies))
+
+    chat = []
+    answer = run_agent("Is C103 closed?", chat)
+
+    assert answer == "C103 is closed."
+    assert len(chat) == 4
+
+
+def test_agent_stops_after_max_steps(monkeypatch):
+    replies = [
+        tool_reply("claim_status", {"claim_id": "C103"}),  # try 1: asks for a tool
+        tool_reply("claim_status", {"claim_id": "C103"}),  # try 2: asks again
+    ]
+    monkeypatch.setattr("src.agent.client", fake_client(replies))
+
+    chat = []
+    answer = run_agent("Is C103 closed?", chat, max_steps=2)
+
+    assert "Stopped" in answer  # run_agent gave up

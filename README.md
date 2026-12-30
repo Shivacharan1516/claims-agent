@@ -83,13 +83,12 @@ The tests cover the tool functions. They don't call the API, so they're free to 
 
 | File | Purpose |
 | --- | --- |
-| `run.py` | Command-line chat loop |
-| `agent.py` | System prompt, tool definitions and the agent loop |
-| `tools.py` | Sample claims, tool functions and `run_tool` |
-| `config.py` | Loads settings from `.env` |
-| `requirements.txt` | Python dependencies |
-| `test_tools.py` | Tests for the tools |
-| `claims.csv` | Sample claims data |
+| `src/run.py` | Command-line chat loop |
+| `src/agent.py` | System prompt, tool definitions and the agent loop |
+| `src/tools.py` | Loads the claims, tool functions and `run_tool` |
+| `src/config.py` | Loads settings from `.env` |
+| `src/claims.csv` | Sample claims data |
+| `test_cases/` | Tests for the tools and the agent loop |
 
 ## Adding a tool
 
