@@ -16,4 +16,16 @@ def load_chat(path):
     """Load a saved conversation, or start a new one."""
     if not path.exists():
         return []
-    return json.loads(path.read_text(encoding="utf-8"))
+    return remove_thinking(json.loads(path.read_text(encoding="utf-8")))
+
+
+def remove_thinking(chat):
+    """Drop saved thinking blocks: they stop being valid if the prompt or tools change."""
+    for message in chat:
+        if isinstance(message["content"], list):
+            message["content"] = [
+                block
+                for block in message["content"]
+                if block["type"] not in ("thinking", "redacted_thinking")
+            ]
+    return chat

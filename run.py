@@ -1,6 +1,8 @@
 from pathlib import Path
+
 import logging
 
+# must run before the import below, because the claims load during it
 logging.basicConfig(
     filename="agent.log",
     level=logging.INFO,

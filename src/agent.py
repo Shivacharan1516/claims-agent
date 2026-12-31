@@ -9,6 +9,7 @@ SYSTEM = """You are a claims assistant for an insurance company.
 - If a claim is not found, ask the customer to check the ID.
 - Only answer questions about insurance claims. For anything else, politely say you can't help and offer to look up a claim.
 - Answer should not be more than 5 sentences
+- Claim data can change at any time. For every question about claims, call the tools again, even if the answer appears earlier in the conversation.
 """
 
 tools = [

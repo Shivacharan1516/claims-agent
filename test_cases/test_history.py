@@ -26,3 +26,23 @@ def test_sdk_objects_are_saved_as_dictionaries(tmp_path):
     save_chat(chat, path)
 
     assert load_chat(path)[0]["content"][0]["text"] == "It is closed."
+
+
+def test_old_thinking_is_removed_on_load(tmp_path):
+    path = tmp_path / "chat.json"
+    chat = [
+        {"role": "user", "content": "Is C103 open?"},
+        {
+            "role": "assistant",
+            "content": [
+                {"type": "thinking", "thinking": "", "signature": "abc"},
+                {"type": "text", "text": "It is closed."},
+            ],
+        },
+    ]
+    save_chat(chat, path)
+
+    loaded = load_chat(path)
+
+    assert loaded[0]["content"] == "Is C103 open?"
+    assert loaded[1]["content"] == [{"type": "text", "text": "It is closed."}]

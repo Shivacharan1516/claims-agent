@@ -4,6 +4,7 @@ import anthropic
 
 from src.agent import run_agent
 from src.history import load_chat, save_chat
+from src.timing import timed
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +14,7 @@ class ClaimsAgent:
         self.chat_file = chat_file
         self.chat = load_chat(chat_file)
 
+    @timed
     def ask(self, question: str) -> str:
         """Answer a question and save the conversation."""
         length_before = len(self.chat)

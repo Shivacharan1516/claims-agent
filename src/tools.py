@@ -3,6 +3,7 @@ from pathlib import Path
 from pydantic import ValidationError
 from src.models import Claim
 import logging
+from src.timing import timed
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ def load_claims(path):
 CLAIM_DETAILS = load_claims(Path(__file__).parent / "claims.csv")
 
 
+@timed
 def claim_details(claim_id: str) -> dict | str:
     """
     Retrieve claim details for a given claim ID.
@@ -42,6 +44,7 @@ def claim_details(claim_id: str) -> dict | str:
         return CLAIM_DETAILS[claim_id]
 
 
+@timed
 def claim_status(claim_id: str) -> str:
     """
     Retrieve claim status for a given claim ID.
@@ -56,6 +59,7 @@ def claim_status(claim_id: str) -> str:
         return CLAIM_DETAILS[claim_id]["status"]
 
 
+@timed
 def claims_by_status(status: str) -> list[str]:
     """
     Retrieve a list of claim IDs based on their status.
@@ -72,6 +76,7 @@ def claims_by_status(status: str) -> list[str]:
     return matching_claims
 
 
+@timed
 def total_amount(ids: list[str]) -> int:
     """
     Calculate the total amount for a list of claim IDs.
