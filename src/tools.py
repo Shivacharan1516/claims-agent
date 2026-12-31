@@ -1,5 +1,7 @@
 import csv
 from pathlib import Path
+from pydantic import ValidationError
+from src.models import Claim
 
 
 def load_claims(path):
@@ -11,13 +13,12 @@ def load_claims(path):
                 print(f"Duplicate claim ID found: {claim_id}. Skipping this row.")
                 continue
             try:
-                claims[claim_id] = {
-                    "type": row["type"],
-                    "amount": int(row["amount"]),
-                    "status": row["status"],
-                }
-            except ValueError as e:
+                claim = Claim.model_validate(row)
+                claims[claim_id] = claim.model_dump(exclude={"claim_id"})
+            except ValidationError as e:
                 print(f"Skipped bad row {row}: {e}")
+    if not claims:
+        raise ValueError(f"No valid claims found in {path}")
     return claims
 
 

@@ -66,6 +66,7 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 | `total_amount` | `ids`, e.g. `["C101", "C102"]` | Total amount (AUD) of those claims |
 
 ### Sample data
+Each row is checked when the file is loaded. Invalid and duplicate rows are skipped with a message, and the program stops if no row is valid.
 
 | ID | Type | Amount (AUD) | Status |
 | --- | --- | --- | --- |
@@ -91,6 +92,7 @@ The tests cover the tools, the agent loop and the saved history. They use a fake
 | `src/history.py` | Saves and loads the conversation |
 | `config.py` | Loads settings from `.env` |
 | `src/claims.csv` | Sample claims data |
+| `src/models.py` | `Claim` model: the rules for a valid claim |
 | `test_cases/` | Tests for the tools and the agent loop |
 | `src/claims_agent.py` | `ClaimsAgent` class: asks questions, saves and resets the conversation |
 

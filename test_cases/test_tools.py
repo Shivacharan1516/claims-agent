@@ -96,3 +96,23 @@ def test_total_amount_accepts_lowercase_id():
 
 def test_total_amount_ignores_unknown_id():
     assert run_tool("total_amount", {"ids": ["C101", "C999"]}) == 4200
+
+
+def test_load_claims_skips_unknown_status(tmp_path):
+    csv_file = tmp_path / "claims.csv"
+    csv_file.write_text(
+        "claim_id,type,amount,status\n" "C1,motor,100,open\n" "C2,motor,100,oen\n",
+        encoding="utf-8",
+    )
+    claims = load_claims(csv_file)
+    assert list(claims) == ["C1"]
+
+
+def test_load_claims_stops_when_nothing_is_valid(tmp_path):
+    csv_file = tmp_path / "claims.csv"
+    csv_file.write_text(
+        "claim_id,type,value,status\n" "C1,motor,100,open\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        load_claims(csv_file)
