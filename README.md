@@ -50,7 +50,7 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 
 ## How it works
 
-1. `run.py` reads your question and passes it to `run_agent` with the conversation so far.
+1. `run.py` passes your question to `ClaimsAgent`, which calls `run_agent` with the conversation so far and saves it afterwards.
 2. `run_agent` sends the conversation and the tool definitions to Claude.
 3. If Claude asks for a tool, the app runs it and sends back the result. This repeats until Claude answers, up to 5 steps per question.
 
@@ -92,6 +92,7 @@ The tests cover the tools, the agent loop and the saved history. They use a fake
 | `config.py` | Loads settings from `.env` |
 | `src/claims.csv` | Sample claims data |
 | `test_cases/` | Tests for the tools and the agent loop |
+| `src/claims_agent.py` | `ClaimsAgent` class: asks questions, saves and resets the conversation |
 
 ## Adding a tool
 
