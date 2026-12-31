@@ -5,12 +5,12 @@ from src.claims_agent import ClaimsAgent
 
 def fake_run_agent(question, messages):
     messages.append({"role": "user", "content": question})
-    return "Fake answer"
+    return ["Fake answer"]
 
 
 @pytest.fixture(autouse=True)
 def use_fake_agent(monkeypatch):
-    monkeypatch.setattr("src.claims_agent.run_agent", fake_run_agent)
+    monkeypatch.setattr("src.claims_agent.stream_agent", fake_run_agent)
 
 
 def test_agent_remembers_after_restart(tmp_path):
@@ -38,10 +38,22 @@ def test_api_failure_gives_friendly_message(tmp_path, monkeypatch):
         messages.append({"role": "user", "content": question})
         raise anthropic.APIConnectionError(request=None)
 
-    monkeypatch.setattr("src.claims_agent.run_agent", failing_run_agent)
+    monkeypatch.setattr("src.claims_agent.stream_agent", failing_run_agent)
     agent = ClaimsAgent(tmp_path / "chat.json")
 
     answer = agent.ask("Is C103 open?")
 
     assert "Sorry" in answer
     assert agent.chat == []
+
+
+def test_stream_gives_pieces_and_ask_joins_them(tmp_path, monkeypatch):
+    def fake(question, messages):
+        yield "C103 "
+        yield "is closed."
+
+    monkeypatch.setattr("src.claims_agent.stream_agent", fake)
+    agent = ClaimsAgent(tmp_path / "chat.json")
+
+    assert list(agent.stream("Is C103 open?")) == ["C103 ", "is closed."]
+    assert agent.ask("Is C103 open?") == "C103 is closed."

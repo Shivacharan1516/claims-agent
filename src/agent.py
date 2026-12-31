@@ -68,26 +68,25 @@ tools = [
 ]
 
 
-def run_agent(question, messages, max_steps=5):
+def stream_agent(question, messages, max_steps=5):
+    """Answer a question, yielding the text as the model writes it."""
     messages.append({"role": "user", "content": question})
     for step in range(max_steps):
-        response = client.messages.create(
+        with client.messages.stream(
             model=MODEL,
             max_tokens=2000,
             tools=tools,
             messages=messages,
             system=SYSTEM,
-        )
+        ) as stream:
+            for text in stream.text_stream:
+                yield text
+            response = stream.get_final_message()
 
-        # no tool needed: save and return the answer
-        if response.stop_reason != "tool_use":
-            messages.append({"role": "assistant", "content": response.content})
-            return "".join(b.text for b in response.content if b.type == "text")
-
-        # save the model's request
         messages.append({"role": "assistant", "content": response.content})
+        if response.stop_reason != "tool_use":
+            return
 
-        # run every tool it asked for
         results = []
         for block in response.content:
             if block.type == "tool_use":
@@ -100,5 +99,12 @@ def run_agent(question, messages, max_steps=5):
                     }
                 )
         messages.append({"role": "user", "content": results})
+        if any(block.type == "text" for block in response.content):
+            yield "\n"
 
-    return f"Stopped: no answer after {max_steps} step(s)."
+    yield f"Stopped: no answer after {max_steps} step(s)."
+
+
+def run_agent(question, messages, max_steps=5):
+    """Answer a question and return the full text at once."""
+    return "".join(stream_agent(question, messages, max_steps))

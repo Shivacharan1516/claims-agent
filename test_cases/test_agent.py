@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 from src.agent import run_agent
+from contextlib import contextmanager
 
 
 def tool_reply(name, args):
@@ -13,10 +14,13 @@ def text_reply(text):
 
 
 def fake_client(replies):
-    def create(**kwargs):
-        return replies.pop(0)
+    @contextmanager
+    def stream(**kwargs):
+        reply = replies.pop(0)
+        pieces = [block.text for block in reply.content if block.type == "text"]
+        yield SimpleNamespace(text_stream=pieces, get_final_message=lambda: reply)
 
-    return SimpleNamespace(messages=SimpleNamespace(create=create))
+    return SimpleNamespace(messages=SimpleNamespace(stream=stream))
 
 
 def test_agent_runs_tool_then_answers(monkeypatch):

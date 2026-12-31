@@ -39,6 +39,7 @@ python run.py
 ```
 
 Ask questions at the `You:` prompt. Type `new` to start a fresh conversation, or `quit` to exit. The conversation is saved in `chat_history.json`, so the agent still remembers it the next time you run it.
+Answers appear on screen as the model writes them.
 
 Some things to try:
 
@@ -50,8 +51,8 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 
 ## How it works
 
-1. `run.py` passes your question to `ClaimsAgent`, which calls `run_agent` with the conversation so far and saves it afterwards.
-2. `run_agent` sends the conversation and the tool definitions to Claude.
+1. `run.py` passes your question to `ClaimsAgent`, which calls `stream_agent` with the conversation so far and saves it afterwards.
+2. `stream_agent` sends the conversation and the tool definitions to Claude, and passes on the text as it arrives.
 3. If Claude asks for a tool, the app runs it and sends back the result. This repeats until Claude answers, up to 5 steps per question.
 4. If the API can't be reached, the SDK retries automatically. If it still fails, the user sees a short, friendly message and the real error is written to `agent.log`.
 
@@ -96,6 +97,7 @@ The tests cover the tools, the agent loop and the saved history. They use a fake
 | `src/models.py` | `Claim` model: the rules for a valid claim |
 | `test_cases/` | Tests for the tools and the agent loop |
 | `src/claims_agent.py` | `ClaimsAgent` class: asks questions, saves and resets the conversation |
+| `src/timing.py` | `timed` decorator: logs how long each tool takes |
 
 ## Adding a tool
 

@@ -22,4 +22,7 @@ if __name__ == "__main__":
             agent.reset()  # clear the memory and file
             print("Started a new conversation.")
             continue  # go to the next question
-        print("Agent:", agent.ask(question))
+        print("Agent: ", end="")
+        for text in agent.stream(question):
+            print(text, end="", flush=True)
+        print()

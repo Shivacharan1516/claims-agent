@@ -1,8 +1,9 @@
 import logging
 
 import anthropic
+import time
 
-from src.agent import run_agent
+from src.agent import stream_agent
 from src.history import load_chat, save_chat
 from src.timing import timed
 
@@ -14,20 +15,26 @@ class ClaimsAgent:
         self.chat_file = chat_file
         self.chat = load_chat(chat_file)
 
-    @timed
-    def ask(self, question: str) -> str:
-        """Answer a question and save the conversation."""
-        length_before = len(self.chat)
-        try:
-            answer = run_agent(question, self.chat)
-        except anthropic.APIError as e:
-            logger.error("API call failed: %s", e)
-            del self.chat[length_before:]
-            return "Sorry, I can't look up your claim right now. Please try again in a few minutes."
-        save_chat(self.chat, self.chat_file)
-        return answer
-
     def reset(self):
         """Start a new conversation."""
         self.chat = []
         save_chat(self.chat, self.chat_file)
+
+    def stream(self, question: str):
+        """Yield the answer piece by piece, then save the conversation."""
+        length_before = len(self.chat)
+        start = time.perf_counter()
+        try:
+            for text in stream_agent(question, self.chat):
+                yield text
+        except anthropic.APIError as e:
+            logger.error("API call failed: %s", e)
+            del self.chat[length_before:]
+            yield "Sorry, I can't look up your claim right now. Please try again in a few minutes."
+            return
+        save_chat(self.chat, self.chat_file)
+        logger.info("Answered in %.0f ms", (time.perf_counter() - start) * 1000)
+
+    def ask(self, question: str) -> str:
+        """Return the full answer at once."""
+        return "".join(self.stream(question))
