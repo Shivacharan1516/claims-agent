@@ -2,6 +2,9 @@ import csv
 from pathlib import Path
 from pydantic import ValidationError
 from src.models import Claim
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def load_claims(path):
@@ -10,13 +13,13 @@ def load_claims(path):
         for row in csv.DictReader(file):
             claim_id = row["claim_id"]
             if claim_id in claims:
-                print(f"Duplicate claim ID found: {claim_id}. Skipping this row.")
+                logger.warning("Skipped duplicate claim %s", claim_id)
                 continue
             try:
                 claim = Claim.model_validate(row)
                 claims[claim_id] = claim.model_dump(exclude={"claim_id"})
             except ValidationError as e:
-                print(f"Skipped bad row {row}: {e}")
+                logger.warning("Skipped bad row %s: %s", claim_id, e)
     if not claims:
         raise ValueError(f"No valid claims found in {path}")
     return claims

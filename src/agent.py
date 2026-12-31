@@ -2,7 +2,7 @@ import anthropic
 from config import ANTHROPIC_API_KEY, MODEL
 from src.tools import run_tool
 
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY, max_retries=4)
 
 SYSTEM = """You are a claims assistant for an insurance company.
 - Use only facts returned by the tools. Never guess.

@@ -1,4 +1,11 @@
 from pathlib import Path
+import logging
+
+logging.basicConfig(
+    filename="agent.log",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 from src.claims_agent import ClaimsAgent
 
 CHAT_FILE = Path(__file__).parent / "chat_history.json"

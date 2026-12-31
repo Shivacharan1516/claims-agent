@@ -53,6 +53,7 @@ The agent only discusses insurance claims, and is instructed to keep answers to 
 1. `run.py` passes your question to `ClaimsAgent`, which calls `run_agent` with the conversation so far and saves it afterwards.
 2. `run_agent` sends the conversation and the tool definitions to Claude.
 3. If Claude asks for a tool, the app runs it and sends back the result. This repeats until Claude answers, up to 5 steps per question.
+4. If the API can't be reached, the SDK retries automatically. If it still fails, the user sees a short, friendly message and the real error is written to `agent.log`.
 
 
 

@@ -1,5 +1,5 @@
 import pytest
-
+import anthropic
 from src.claims_agent import ClaimsAgent
 
 
@@ -31,3 +31,17 @@ def test_reset_clears_memory_and_file(tmp_path):
 
     assert first.chat == []  # memory is empty
     assert ClaimsAgent(path).chat == []  # file is empty too
+
+
+def test_api_failure_gives_friendly_message(tmp_path, monkeypatch):
+    def failing_run_agent(question, messages):
+        messages.append({"role": "user", "content": question})
+        raise anthropic.APIConnectionError(request=None)
+
+    monkeypatch.setattr("src.claims_agent.run_agent", failing_run_agent)
+    agent = ClaimsAgent(tmp_path / "chat.json")
+
+    answer = agent.ask("Is C103 open?")
+
+    assert "Sorry" in answer
+    assert agent.chat == []
