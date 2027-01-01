@@ -1,8 +1,9 @@
 import anthropic
+import asyncio
 from config import ANTHROPIC_API_KEY, MODEL
 from src.tools import run_tool
 
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY, max_retries=4)
+client = anthropic.AsyncAnthropic(api_key=ANTHROPIC_API_KEY, max_retries=4)
 
 SYSTEM = """You are a claims assistant for an insurance company.
 - Use only facts returned by the tools. Never guess.
@@ -68,20 +69,20 @@ tools = [
 ]
 
 
-def stream_agent(question, messages, max_steps=5):
+async def stream_agent(question, messages, max_steps=5):
     """Answer a question, yielding the text as the model writes it."""
     messages.append({"role": "user", "content": question})
     for step in range(max_steps):
-        with client.messages.stream(
+        async with client.messages.stream(
             model=MODEL,
             max_tokens=2000,
             tools=tools,
             messages=messages,
             system=SYSTEM,
         ) as stream:
-            for text in stream.text_stream:
+            async for text in stream.text_stream:
                 yield text
-            response = stream.get_final_message()
+            response = await stream.get_final_message()
 
         messages.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
@@ -105,6 +106,7 @@ def stream_agent(question, messages, max_steps=5):
     yield f"Stopped: no answer after {max_steps} step(s)."
 
 
-def run_agent(question, messages, max_steps=5):
+async def run_agent(question, messages, max_steps=5):
     """Answer a question and return the full text at once."""
-    return "".join(stream_agent(question, messages, max_steps))
+    pieces = [text async for text in stream_agent(question, messages, max_steps)]
+    return "".join(pieces)
