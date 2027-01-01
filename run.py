@@ -8,7 +8,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-from src.claims_agent import ClaimsAgent
+from src.claims_agent import ClaimsAgent, AgentUnavailable
 
 CHAT_FILE = Path(__file__).parent / "chat_history.json"
 
@@ -24,8 +24,11 @@ async def main():
             print("Started a new conversation.")
             continue  # go to the next question
         print("Agent: ", end="")
-        async for text in agent.stream(question):
-            print(text, end="", flush=True)
+        try:
+            async for text in agent.stream(question):
+                print(text, end="", flush=True)
+        except AgentUnavailable as e:
+            print(e, end="")
         print()
 
 

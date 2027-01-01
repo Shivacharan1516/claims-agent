@@ -49,6 +49,23 @@ Some things to try:
 
 The agent only discusses insurance claims, and is instructed to keep answers to five sentences or fewer.
 
+## Web API
+
+```
+python -m uvicorn api:app --reload
+```
+
+Open <http://127.0.0.1:8000/docs> to try it in the browser.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /claims/{claim_id}` | Returns one claim, or 404 if it doesn't exist |
+| `POST /ask` | Asks the agent a question and returns the answer with a `chat_id` |
+
+Send the `chat_id` back with the next question to continue the same conversation. If the model can't be reached, the API returns 503.
+
+This is a learning project: the API has no sign-in, so don't expose it to the internet with real data.
+
 ## How it works
 
 1. `run.py` passes your question to `ClaimsAgent`, which calls `stream_agent` with the conversation so far and saves it afterwards.
@@ -82,7 +99,7 @@ Each row is checked when the file is loaded. Invalid and duplicate rows are skip
 python -m pytest
 ```
 
-The tests cover the tools, the agent loop and the saved history. They use a fake model, so they're free to run.
+The tests cover the tools, the agent loop, the saved history and the web API.. They use a fake model, so they're free to run.
 
 ## Project structure
 
@@ -98,6 +115,7 @@ The tests cover the tools, the agent loop and the saved history. They use a fake
 | `test_cases/` | Tests for the tools and the agent loop |
 | `src/claims_agent.py` | `ClaimsAgent` class: asks questions, saves and resets the conversation |
 | `src/timing.py` | `timed` decorator: logs how long each tool takes |
+| `api.py` | Web API built with FastAPI |
 
 ## Adding a tool
 

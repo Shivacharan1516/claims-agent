@@ -9,6 +9,10 @@ from src.history import load_chat, save_chat
 logger = logging.getLogger(__name__)
 
 
+class AgentUnavailable(Exception):
+    """The model could not be reached."""
+
+
 class ClaimsAgent:
     def __init__(self, chat_file):
         self.chat_file = chat_file
@@ -29,8 +33,9 @@ class ClaimsAgent:
         except anthropic.APIError as e:
             logger.error("API call failed: %s", e)
             del self.chat[length_before:]
-            yield "Sorry, I can't look up your claim right now. Please try again in a few minutes."
-            return
+            raise AgentUnavailable(
+                "Sorry, I can't look up your claim right now. Please try again in a few minutes."
+            ) from e
         save_chat(self.chat, self.chat_file)
         logger.info("Answered in %.0f ms", (time.perf_counter() - start) * 1000)
 

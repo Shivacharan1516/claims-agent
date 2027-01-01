@@ -2,3 +2,5 @@ anthropic
 python-dotenv
 pytest
 pydantic
+fastapi
+uvcorn

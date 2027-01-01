@@ -4,3 +4,4 @@ __pycache__/
 .vscode/
 chat_history.json
 agent.log
+chats/

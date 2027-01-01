@@ -1,6 +1,6 @@
 import pytest
 import anthropic
-from src.claims_agent import ClaimsAgent
+from src.claims_agent import ClaimsAgent, AgentUnavailable
 import asyncio
 
 
@@ -34,7 +34,7 @@ def test_reset_clears_memory_and_file(tmp_path):
     assert ClaimsAgent(path).chat == []  # file is empty too
 
 
-def test_api_failure_gives_friendly_message(tmp_path, monkeypatch):
+def test_api_failure_raises_and_keeps_chat_clean(tmp_path, monkeypatch):
     def failing_run_agent(question, messages):
         messages.append({"role": "user", "content": question})
         raise anthropic.APIConnectionError(request=None)
@@ -42,9 +42,9 @@ def test_api_failure_gives_friendly_message(tmp_path, monkeypatch):
     monkeypatch.setattr("src.claims_agent.stream_agent", failing_run_agent)
     agent = ClaimsAgent(tmp_path / "chat.json")
 
-    answer = asyncio.run(agent.ask("Is C103 open?"))
+    with pytest.raises(AgentUnavailable):
+        asyncio.run(agent.ask("Is C103 open?"))
 
-    assert "Sorry" in answer
     assert agent.chat == []
 
 

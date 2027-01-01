@@ -1,5 +1,4 @@
 import anthropic
-import asyncio
 from config import ANTHROPIC_API_KEY, MODEL
 from src.tools import run_tool
 
