@@ -99,7 +99,7 @@ Each row is checked when the file is loaded. Invalid and duplicate rows are skip
 python -m pytest
 ```
 
-The tests cover the tools, the agent loop, the saved history and the web API.. They use a fake model, so they're free to run.
+The tests cover the tools, the agent loop, the saved history and the web API. They use a fake model, so they're free to run.
 
 ## Project structure
 
